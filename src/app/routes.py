@@ -1,7 +1,7 @@
 from app import app, db
-from app.models import User, Event
-from app.forms import SignUpForm, LoginForm, CreateEventForm
-from flask import render_template, redirect, url_for, flash
+from app.models import User, Event, RSVP, EditRequest
+from app.forms import SignUpForm, LoginForm, CreateEventForm, EditEventForm, EditRequestForm
+from flask import render_template, redirect, url_for, flash, request
 from flask_login import login_required, login_user, logout_user, current_user
 from datetime import datetime
 import uuid
@@ -70,7 +70,25 @@ def events():
 def event_detail(event_id):
     event = Event.query.get_or_404(event_id)
     creator = db.session.get(User, event.creatorId)
-    return render_template('event_details.html', event=event, creator=creator)
+    is_owner = current_user.is_authenticated and current_user.userId == event.creatorId
+    can_suggest = (current_user.is_authenticated and not is_owner
+                   and has_rsvp(event_id, current_user.userId))
+    # owner sees the suggestions people sent
+    suggestions = []
+    if is_owner:
+        pending = (EditRequest.query
+                   .filter_by(eventId=event_id, status='pending')
+                   .order_by(EditRequest.createdAt).all())
+        suggestions = [(r, db.session.get(User, r.requesterId)) for r in pending]
+    return render_template('event_details.html', event=event, creator=creator,
+                           is_owner=is_owner, can_suggest=can_suggest,
+                           suggestions=suggestions)
+
+
+def has_rsvp(event_id, user_id):
+    # true if the user rsvpd and didnt say not going
+    rsvp = RSVP.query.filter_by(eventId=event_id, userId=user_id).first()
+    return rsvp is not None and rsvp.status != 'not_going'
 
 
 @app.route('/events/new', methods=['GET', 'POST'])
@@ -94,3 +112,73 @@ def create_event():
         flash('Event created successfully!', 'success')
         return redirect(url_for('events', event_id=new_event.eventId))
     return render_template('create_event.html', form=form)
+
+
+# US5: owner edits their event
+@app.route('/events/<uuid:event_id>/edit', methods=['GET', 'POST'])
+@login_required
+def edit_event(event_id):
+    event = Event.query.get_or_404(event_id)
+    if event.creatorId != current_user.userId:
+        flash('Only the event owner can edit this event.', 'error')
+        return redirect(url_for('event_detail', event_id=event_id))
+
+    form = EditEventForm()
+    if form.validate_on_submit():
+        event.title = form.title.data.strip()
+        event.description = form.description.data.strip()
+        event.location = form.location.data.strip()
+        event.startTime = form.start_time.data
+        event.endTime = form.end_time.data
+        event.capacity = form.capacity.data
+        event.updatedAt = datetime.utcnow()
+        db.session.commit()
+        flash('Event updated!', 'success')
+        return redirect(url_for('event_detail', event_id=event_id))
+
+    # fill the form with what the event has now
+    if request.method == 'GET':
+        form.title.data = event.title
+        form.description.data = event.description
+        form.location.data = event.location
+        form.start_time.data = event.startTime
+        form.end_time.data = event.endTime
+        form.capacity.data = event.capacity
+    return render_template('edit_event.html', form=form, event=event)
+
+
+# US6: someone who rsvpd suggests a change to the owner
+@app.route('/events/<uuid:event_id>/suggest', methods=['GET', 'POST'])
+@login_required
+def request_edit(event_id):
+    event = Event.query.get_or_404(event_id)
+    # owner can just edit it
+    if event.creatorId == current_user.userId:
+        return redirect(url_for('edit_event', event_id=event_id))
+    if not has_rsvp(event_id, current_user.userId):
+        flash('You need to RSVP before suggesting changes.', 'error')
+        return redirect(url_for('event_detail', event_id=event_id))
+
+    form = EditRequestForm()
+    if form.validate_on_submit():
+        suggestion = EditRequest(
+            eventId=event.eventId,
+            requesterId=current_user.userId,
+            proposedTitle=form.title.data.strip(),
+            proposedLocation=form.location.data.strip(),
+            proposedStartTime=form.start_time.data,
+            proposedEndTime=form.end_time.data,
+            comment=(form.comment.data or '').strip()
+        )
+        db.session.add(suggestion)
+        db.session.commit()
+        flash('Your suggestion was sent to the event owner.', 'success')
+        return redirect(url_for('event_detail', event_id=event_id))
+
+    # start with the current info so they only change what they want
+    if request.method == 'GET':
+        form.title.data = event.title
+        form.location.data = event.location
+        form.start_time.data = event.startTime
+        form.end_time.data = event.endTime
+    return render_template('request_edit.html', form=form, event=event)
