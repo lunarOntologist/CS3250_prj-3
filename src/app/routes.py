@@ -79,7 +79,7 @@ def event_detail(event_id):
 def create_event():
     form = CreateEventForm()
     if form.validate_on_submit():
-        new_event = Event(ta.strip(),
+        new_event = Event(
             location=form.location.data.strip(),
             startTime=form.start_time.data,
             endTime=form.end_time.data,
@@ -119,24 +119,24 @@ def rsvp(event_id):
                 if event.capacity == 0:
                     flash("Event is at maximum capacity.")
                     return redirect(url_for('event_details', event_id=event_id))
-                elif form.status.data == "going" or "maybe":
+                elif form.status.data in ("going", "maybe"):
                     event.capacity -= 1
                 
             existing_rsvp.status = form.status.data
 
-            if old_status == "going" or "maybe":
+            if old_status in ("going", "maybe"):
                 if form.status.data == "not_going":
                     event.capacity += 1     
         else:
             if event.capacity == 0:
                 flash("Event is at maximum capacity.")
-                return redirect(url_for('event_details', event_id=event_id))
+                return redirect(url_for('event_detail', event_id=event_id))
             new_rsvp = RSVP(
                 eventId=event_id,
                 userId=current_user.userId,
                 status=form.status.data
             )
-            if new_rsvp.status == "going" or "maybe":
+            if new_rsvp.status in ("going", "maybe"):
                 event.capacity -= 1
             db.session.add(new_rsvp)
             
