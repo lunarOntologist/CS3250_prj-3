@@ -56,7 +56,7 @@ def logout():
 @app.route('/home')
 @login_required
 def home():
-    return redirect(url_for('home'))
+    return render_template('home.html')
 
 
 @app.route('/events')
@@ -70,7 +70,7 @@ def events():
 def event_detail(event_id):
     event = Event.query.get_or_404(event_id)
     creator = db.session.get(User, event.creatorId)
-    return render_template('event_detailS.html', event=event, creator=creator)
+    return render_template('event_details.html', event=event, creator=creator)
 
 
 @app.route('/events/new', methods=['GET', 'POST'])
