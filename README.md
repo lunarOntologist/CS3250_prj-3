@@ -168,3 +168,5 @@ Describe dependencies between user stories using their IDs (for example, US3 dep
 | US5 | 5 | 2 | 2 | - | US2-3 | Required |
 | US6 | 6 | 1 | 2 | - | US3-5 | Required |
 | US7 | 7 | 1 | 5 | - | US6 | Optional |
+| US8 | 8 | 1 | 3 | - | US4 | Optional |
+| US9 | 9 | 1 | 2 | - | US4 | Optional |
