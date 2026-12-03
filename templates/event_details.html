@@ -35,11 +35,10 @@
         <dd>{{ event.location }}</dd>
 
         <dt>Start Time</dt>
-        <dd>{{ event.startTime.strftime('%Y-%m-%d %H:%M') }}</dd>
+        <dd>{{ event.startTime.strftime('%m/%d/%Y, %I:%M %p') }}</dd>
 
         <dt>End Time</dt>
-        <dd>{{ event.endTime.strftime('%Y-%m-%d %H:%M') }}</dd>
-
+        <dd>{{ event.endTime.strftime('%m/%d/%Y, %I:%M %p') }}</dd>
         <dt>Capacity</dt>
         <dd>{{ event.capacity }}</dd>
 
@@ -65,6 +64,12 @@
                     {% if s.comment %}
                         <p><strong>Comment:</strong> {{ s.comment }}</p>
                     {% endif %}
+                    <form method="POST" action="{{ url_for('approve_edit_request', event_id=event.eventId, request_id=s.editRequestId) }}" style="display:inline;">
+                        <button type="submit">Approve</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('deny_edit_request', event_id=event.eventId, request_id=s.editRequestId) }}" style="display:inline;">
+                        <button type="submit">Deny</button>
+                    </form>
                 </div>
                 <hr>
             {% endfor %}

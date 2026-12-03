@@ -26,8 +26,8 @@
                     <p><strong>Location:</strong> {{ event.location }}</p>
                     <p>
                         <strong>When:</strong>
-                        {{ event.startTime.strftime('%Y-%m-%d %H:%M') }} &ndash;
-                        {{ event.endTime.strftime('%Y-%m-%d %H:%M') }}
+                        {{ event.startTime.strftime('%m/%d/%Y, %I:%M %p') }} &ndash;
+                        {{ event.endTime.strftime('%m/%d/%Y, %I:%M %p') }}
                     </p>
                     <p><strong>Capacity:</strong> {{ event.capacity }}</p>
                     <p>{{ event.description }}</p>
