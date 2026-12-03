@@ -67,23 +67,60 @@ def events():
     return render_template('events.html', events=all_events)
 
 
+
 @app.route('/events/<uuid:event_id>')
 def event_detail(event_id):
     event = Event.query.get_or_404(event_id)
     creator = db.session.get(User, event.creatorId)
-    is_owner = current_user.is_authenticated and current_user.userId == event.creatorId
-    can_suggest = (current_user.is_authenticated and not is_owner
-                   and has_rsvp(event_id, current_user.userId))
-    # owner sees the suggestions people sent
+
+    is_owner = (
+        current_user.is_authenticated
+        and current_user.userId == event.creatorId
+    )
+
+    can_suggest = (
+        current_user.is_authenticated
+        and not is_owner
+        and has_rsvp(event_id, current_user.userId)
+    )
+
+    # Only the event owner can retrieve the current RSVP list
+    current_rsvps = []
+    if is_owner:
+        rsvps = (
+            RSVP.query
+            .filter_by(eventId=event_id)
+            .order_by(RSVP.respondedAt.desc())
+            .all()
+        )
+        current_rsvps = [
+            (rsvp, db.session.get(User, rsvp.userId))
+            for rsvp in rsvps
+        ]
+
+    # Owner sees the suggestions people sent
     suggestions = []
     if is_owner:
-        pending = (EditRequest.query
-                   .filter_by(eventId=event_id, status='pending')
-                   .order_by(EditRequest.createdAt).all())
-        suggestions = [(r, db.session.get(User, r.requesterId)) for r in pending]
-    return render_template('event_details.html', event=event, creator=creator,
-                           is_owner=is_owner, can_suggest=can_suggest,
-                           suggestions=suggestions)
+        pending = (
+            EditRequest.query
+            .filter_by(eventId=event_id, status='pending')
+            .order_by(EditRequest.createdAt)
+            .all()
+        )
+        suggestions = [
+            (r, db.session.get(User, r.requesterId))
+            for r in pending
+        ]
+
+    return render_template(
+        'event_details.html',
+        event=event,
+        creator=creator,
+        is_owner=is_owner,
+        can_suggest=can_suggest,
+        suggestions=suggestions,
+        current_rsvps=current_rsvps
+    )
 
 
 def has_rsvp(event_id, user_id):
