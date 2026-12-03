@@ -65,6 +65,40 @@ class CreateEventForm(FlaskForm):
         if self.start_time.data and field.data and field.data <= self.start_time.data:
             raise ValidationError('End time must be after start time.')
 
+
+# same fields as create, just a different button
+class EditEventForm(CreateEventForm):
+    submit = SubmitField('Save Changes')
+
+
+# what a user can suggest changing on someone else's event
+class EditRequestForm(FlaskForm):
+    title = StringField(
+        'Event Title',
+        validators=[DataRequired(), Length(min=3, max=120)]
+    )
+    location = StringField(
+        'Location',
+        validators=[DataRequired(), Length(min=2, max=200)]
+    )
+    start_time = DateTimeLocalField(
+        'Start Time',
+        format='%Y-%m-%dT%H:%M',
+        validators=[DataRequired()]
+    )
+    end_time = DateTimeLocalField(
+        'End Time',
+        format='%Y-%m-%dT%H:%M',
+        validators=[DataRequired()]
+    )
+    comment = TextAreaField('Comment', validators=[Length(max=500)])
+    submit = SubmitField('Send Suggestion')
+
+    def validate_end_time(self, field):
+        if self.start_time.data and field.data and field.data <= self.start_time.data:
+            raise ValidationError('End time must be after start time.')
+
+
 class RSVPForm(FlaskForm):
     status = SelectField(
         'RSVP Status',
