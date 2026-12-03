@@ -65,6 +65,12 @@
                     {% if s.comment %}
                         <p><strong>Comment:</strong> {{ s.comment }}</p>
                     {% endif %}
+                    <form method="POST" action="{{ url_for('approve_edit_request', event_id=event.eventId, request_id=s.editRequestId) }}" style="display:inline;">
+                        <button type="submit">Approve</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('deny_edit_request', event_id=event.eventId, request_id=s.editRequestId) }}" style="display:inline;">
+                        <button type="submit">Deny</button>
+                    </form>
                 </div>
                 <hr>
             {% endfor %}

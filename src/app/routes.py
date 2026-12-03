@@ -194,6 +194,57 @@ def request_edit(event_id):
     return render_template('request_edit.html', form=form, event=event)
 
 
+@app.route('/events/<uuid:event_id>/suggestions/<uuid:request_id>/approve',
+           methods=['POST'])
+@login_required
+def approve_edit_request(event_id, request_id):
+    event = Event.query.get_or_404(event_id)
+    suggestion = EditRequest.query.get_or_404(request_id)
+
+    if event.creatorId != current_user.userId:
+        abort(403)
+    if suggestion.eventId != event.eventId:
+        abort(404)
+    if suggestion.status != 'pending':
+        flash('This suggestion has already been reviewed.', 'error')
+        return redirect(url_for('event_detail', event_id=event_id))
+
+    event.title = suggestion.proposedTitle
+    event.location = suggestion.proposedLocation
+    event.startTime = suggestion.proposedStartTime
+    event.endTime = suggestion.proposedEndTime
+    event.updatedAt = datetime.utcnow()
+    suggestion.status = 'approved'
+    suggestion.reviewedAt = datetime.utcnow()
+    db.session.commit()
+
+    flash('Suggestion approved. The event has been updated.', 'success')
+    return redirect(url_for('event_detail', event_id=event_id))
+
+
+@app.route('/events/<uuid:event_id>/suggestions/<uuid:request_id>/deny',
+           methods=['POST'])
+@login_required
+def deny_edit_request(event_id, request_id):
+    event = Event.query.get_or_404(event_id)
+    suggestion = EditRequest.query.get_or_404(request_id)
+
+    if event.creatorId != current_user.userId:
+        abort(403)
+    if suggestion.eventId != event.eventId:
+        abort(404)
+    if suggestion.status != 'pending':
+        flash('This suggestion has already been reviewed.', 'error')
+        return redirect(url_for('event_detail', event_id=event_id))
+
+    suggestion.status = 'denied'
+    suggestion.reviewedAt = datetime.utcnow()
+    db.session.commit()
+
+    flash('Suggestion denied.', 'success')
+    return redirect(url_for('event_detail', event_id=event_id))
+
+
 @app.route('/event/<uuid:event_id>/rsvp', methods=['GET', 'POST'])
 @login_required
 def rsvp(event_id):
