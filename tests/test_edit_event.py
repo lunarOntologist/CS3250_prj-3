@@ -77,3 +77,23 @@ def test_must_be_logged_in(client, make_user, make_event):
     resp = client.get(f'/events/{event.eventId}/edit')
     assert resp.status_code == 302
     assert '/login' in resp.headers['Location']
+
+
+def test_edit_counts_rsvp_spots(client, make_user, login, make_event, make_rsvp):
+    owner = make_user('owner@test.com')
+    event = make_event(owner)
+    make_rsvp(event, make_user('a@test.com'))
+    make_rsvp(event, make_user('b@test.com'), status='maybe')
+    event.capacity = 8  # rsvp route took 2 spots
+    db.session.commit()
+    login('owner@test.com')
+
+    page = client.get(f'/events/{event.eventId}/edit').get_data(as_text=True)
+    assert 'value="10"' in page
+
+    resp = client.post(f'/events/{event.eventId}/edit', data={**NEW_INFO, 'capacity': 1})
+    assert 'capacity cannot be lower' in resp.get_data(as_text=True)
+    assert db.session.get(Event, event.eventId).capacity == 8
+
+    client.post(f'/events/{event.eventId}/edit', data=NEW_INFO)
+    assert db.session.get(Event, event.eventId).capacity == 23

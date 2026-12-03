@@ -92,6 +92,12 @@ def has_rsvp(event_id, user_id):
     return rsvp is not None and rsvp.status != 'not_going'
 
 
+def taken_spots(event_id):
+    # going or maybe already use up a spot
+    return RSVP.query.filter(RSVP.eventId == event_id,
+                             RSVP.status.in_(['going', 'maybe'])).count()
+
+
 @app.route('/events/new', methods=['GET', 'POST'])
 @login_required
 def create_event():
@@ -124,14 +130,17 @@ def edit_event(event_id):
         flash('Only the event owner can edit this event.', 'error')
         return redirect(url_for('event_detail', event_id=event_id))
 
+    taken = taken_spots(event_id)
     form = EditEventForm()
-    if form.validate_on_submit():
+    if form.validate_on_submit() and form.capacity.data < taken:
+        form.capacity.errors.append(f'{taken} people already RSVPd, capacity cannot be lower.')
+    elif form.validate_on_submit():
         event.title = form.title.data.strip()
         event.description = form.description.data.strip()
         event.location = form.location.data.strip()
         event.startTime = form.start_time.data
         event.endTime = form.end_time.data
-        event.capacity = form.capacity.data
+        event.capacity = form.capacity.data - taken  # rsvp code stores spots left
         event.updatedAt = datetime.utcnow()
         db.session.commit()
         flash('Event updated!', 'success')
@@ -144,7 +153,7 @@ def edit_event(event_id):
         form.location.data = event.location
         form.start_time.data = event.startTime
         form.end_time.data = event.endTime
-        form.capacity.data = event.capacity
+        form.capacity.data = event.capacity + taken
     return render_template('edit_event.html', form=form, event=event)
 
 
@@ -207,7 +216,7 @@ def rsvp(event_id):
             if old_status == "not_going":
                 if event.capacity == 0:
                     flash("Event is at maximum capacity.")
-                    return redirect(url_for('event_details', event_id=event_id))
+                    return redirect(url_for('event_detail', event_id=event_id))
                 elif form.status.data in ("going", "maybe"):
                     event.capacity -= 1
                 
