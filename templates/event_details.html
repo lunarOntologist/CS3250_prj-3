@@ -35,11 +35,10 @@
         <dd>{{ event.location }}</dd>
 
         <dt>Start Time</dt>
-        <dd>{{ event.startTime.strftime('%Y-%m-%d %H:%M') }}</dd>
+        <dd>{{ event.startTime.strftime('%m/%d/%Y, %I:%M %p') }}</dd>
 
         <dt>End Time</dt>
-        <dd>{{ event.endTime.strftime('%Y-%m-%d %H:%M') }}</dd>
-
+        <dd>{{ event.endTime.strftime('%m/%d/%Y, %I:%M %p') }}</dd>
         <dt>Capacity</dt>
         <dd>{{ event.capacity }}</dd>
 
