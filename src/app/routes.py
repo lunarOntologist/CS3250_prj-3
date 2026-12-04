@@ -1,5 +1,5 @@
 from app import app, db
-from app.models import User, Event, RSVP, EditRequest
+from app.models import User, Event, RSVP, RSVPLog, EditRequest
 from app.forms import SignUpForm, LoginForm, CreateEventForm, EditEventForm, EditRequestForm, RSVPForm
 from flask import render_template, redirect, url_for, flash, request, abort
 from flask_login import login_required, login_user, logout_user, current_user
@@ -98,6 +98,20 @@ def event_detail(event_id):
             for rsvp in rsvps
         ]
 
+     # Only the event owner can view the RSVP history
+    rsvp_logs = []
+    if is_owner:
+        logs = (
+            RSVPLog.query
+            .filter_by(eventId=event_id)
+            .order_by(RSVPLog.changedAt.desc())
+            .all()
+        )
+        rsvp_logs = [
+            (log, db.session.get(User, log.userId))
+            for log in logs
+        ]
+
     # Owner sees the suggestions people sent
     suggestions = []
     if is_owner:
@@ -119,7 +133,8 @@ def event_detail(event_id):
         is_owner=is_owner,
         can_suggest=can_suggest,
         suggestions=suggestions,
-        current_rsvps=current_rsvps
+        current_rsvps=current_rsvps,
+        rsvp_logs=rsvp_logs
     )
 
 
@@ -282,6 +297,7 @@ def deny_edit_request(event_id, request_id):
     return redirect(url_for('event_detail', event_id=event_id))
 
 
+
 @app.route('/event/<uuid:event_id>/rsvp', methods=['GET', 'POST'])
 @login_required
 def rsvp(event_id):
@@ -292,8 +308,8 @@ def rsvp(event_id):
             RSVP.eventId == event_id,
             RSVP.userId == current_user.userId
         )
-    
     )
+
     event = db.session.get(Event, event_id)
     if not event:
         abort(404)
@@ -301,32 +317,58 @@ def rsvp(event_id):
     if form.validate_on_submit():
         if existing_rsvp:
             old_status = existing_rsvp.status
+            new_status = form.status.data
+
             if old_status == "not_going":
                 if event.capacity == 0:
                     flash("Event is at maximum capacity.")
                     return redirect(url_for('event_detail', event_id=event_id))
-                elif form.status.data in ("going", "maybe"):
+                elif new_status in ("going", "maybe"):
                     event.capacity -= 1
-                
-            existing_rsvp.status = form.status.data
+
+            existing_rsvp.status = new_status
 
             if old_status in ("going", "maybe"):
-                if form.status.data == "not_going":
-                    event.capacity += 1     
+                if new_status == "not_going":
+                    event.capacity += 1
+
+            # Record the change only if the status actually changed
+            if old_status != new_status:
+                db.session.add(RSVPLog(
+                    rsvpId=existing_rsvp.rsvpId,
+                    eventId=event_id,
+                    userId=current_user.userId,
+                    oldStatus=old_status,
+                    newStatus=new_status
+                ))
+
         else:
             if event.capacity == 0:
                 flash("Event is at maximum capacity.")
                 return redirect(url_for('event_detail', event_id=event_id))
+
             new_rsvp = RSVP(
                 eventId=event_id,
                 userId=current_user.userId,
                 status=form.status.data
             )
+
             if new_rsvp.status in ("going", "maybe"):
                 event.capacity -= 1
+
             db.session.add(new_rsvp)
-            
+            db.session.flush()
+
+            # Record the initial RSVP
+            db.session.add(RSVPLog(
+                rsvpId=new_rsvp.rsvpId,
+                eventId=event_id,
+                userId=current_user.userId,
+                oldStatus=None,
+                newStatus=new_rsvp.status
+            ))
+
         db.session.commit()
         return redirect(url_for('events', event_id=event_id))
-        
+
     return render_template('rsvp.html', form=form)

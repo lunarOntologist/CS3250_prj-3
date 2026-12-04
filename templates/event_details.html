@@ -94,5 +94,30 @@
             <p>No one has RSVP'd to this event yet.</p>
         {% endif %}
     {% endif %}
+
+    {% if is_owner %}
+        <hr>
+        <h2>RSVP Log</h2>
+
+        {% if rsvp_logs %}
+            {% for log, user in rsvp_logs %}
+                <div class="rsvp">
+                    <p><strong>Attendee:</strong> {{ user.username if user else 'Unknown' }}</p>
+                    <p><strong>Previous Status:</strong>
+                        {{ log.oldStatus.replace('_', ' ').title() if log.oldStatus else 'New RSVP' }}
+                    </p>
+                    <p><strong>New Status:</strong>
+                        {{ log.newStatus.replace('_', ' ').title() }}
+                    </p>
+                    <p><strong>Changed:</strong>
+                        {{ log.changedAt.strftime('%m/%d/%Y, %I:%M %p') }}
+                    </p>
+                </div>
+                <hr>
+            {% endfor %}
+        {% else %}
+            <p>No RSVP history yet.</p>
+        {% endif %}
+    {% endif %}
 </div>
 {% endblock %}
