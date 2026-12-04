@@ -109,6 +109,13 @@ Total: 100 points
 -5 No burndown chart was created
 ```
 
+
+# Overview
+
+This project is a collaborative event calendar app. Users can login, create and edit events, as well as RSVP to existing events.
+The use cases are broad, as anyone could set up an instance to plan with others. 
+
+
 # User Stories
 
 Describe the **user stories** for the project, which are short, simple descriptions of a feature told from the perspective of the end user. Each **user story** should include clear **acceptance criteria** and a **point estimate**. The **user stories** must align with the **use case diagram** and should be labeled as US#1, US#2, and so on. 
