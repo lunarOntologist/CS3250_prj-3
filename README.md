@@ -1,7 +1,6 @@
 # Overview
 
-This project is a collaborative event calendar app. Users can login, create and edit events, as well as RSVP to existing events.
-The use cases are broad, as anyone could set up an instance to plan with others. 
+This project is a collaborative event calendar app. Users can login, create and edit events, as well as RSVP to existing events. Users may also edit their own events, and suggest changes to other user's events. Organizations needing to keep track of multiple events can use this to keep all of the information on those events sorted.
 ![Use Case Diagram](pics/use-case.png)
 
 
@@ -9,17 +8,6 @@ The use cases are broad, as anyone could set up an instance to plan with others.
 
 Describe the **user stories** for the project, which are short, simple descriptions of a feature told from the perspective of the end user. Each **user story** should include clear **acceptance criteria** and a **point estimate**. The **user stories** must align with the **use case diagram** and should be labeled as US#1, US#2, and so on. 
 
-Use the following template when writing your **user stories**. 
-
-```
-As a [type of user], I want to [perform some task] so that I can [achieve some goal].
-
-Acceptance Criteria
-
-Given that [context],
-When [action],
-Then [expected outcome].
-```
 
 US1: As a user, I want to login, so that I can have everything I do be tracked via my account. 
 Given that I have inputted my login info, when I press login, then I should be on the home page.
