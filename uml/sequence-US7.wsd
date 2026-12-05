@@ -1,0 +1,34 @@
+@startuml US7
+autonumber
+actor "Event Owner" as Owner
+participant "Browser / UI" as UI
+participant "Flask App\n(routes.py)" as Routes
+database "Database\n(Event, EditRequest)" as DB
+
+Owner -> UI: Click Approve or Deny on a pending suggestion
+alt Approve Suggestion
+    UI -> Routes: POST /events/<event_id>/suggestions/<request_id>/approve (@login_required)
+else Deny Suggestion
+    UI -> Routes: POST /events/<event_id>/suggestions/<request_id>/deny (@login_required)
+end
+
+Routes -> DB: get Event(event_id) & EditRequest(request_id)
+alt Not owner
+    Routes --> UI: HTTP 403 Forbidden
+else suggestion.eventId != event.eventId
+    Routes --> UI: HTTP 404 Not Found
+else suggestion.status != 'pending'
+    Routes --> UI: flash("This suggestion has already been reviewed.") & redirect -> /events/<event_id>
+else Valid pending suggestion by owner
+    alt Approve
+        Routes -> Routes: update Event (title, location, startTime, endTime, updatedAt)
+        Routes -> Routes: suggestion.status = 'approved', suggestion.reviewedAt = utcnow()
+        Routes -> DB: commit()
+        Routes --> UI: flash("Suggestion approved. The event has been updated.") & redirect -> /events/<event_id>
+    else Deny
+        Routes -> Routes: suggestion.status = 'denied', suggestion.reviewedAt = utcnow()
+        Routes -> DB: commit()
+        Routes --> UI: flash("Suggestion denied.") & redirect -> /events/<event_id>
+    end
+end
+@enduml

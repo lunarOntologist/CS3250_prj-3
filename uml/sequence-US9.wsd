@@ -1,0 +1,29 @@
+@startuml US9
+autonumber
+actor "Event Owner" as Owner
+participant "Browser / UI" as UI
+participant "Flask App\n(routes.py)" as Routes
+database "Database\n(Event, RSVP, RSVPLog, User)" as DB
+
+Owner -> UI: Open Event Details page for owned event
+UI -> Routes: GET /events/<event_id>
+Routes -> DB: get Event(event_id) & creator User
+Routes -> Routes: is_owner = current_user.is_authenticated and current_user.userId == event.creatorId
+
+alt is_owner == True
+    Routes -> DB: query current RSVPs for event_id (order by respondedAt desc)
+    DB --> Routes: current RSVP rows
+    Routes -> DB: query RSVPLog history for event_id (order by changedAt desc)
+    DB --> Routes: RSVPLog rows (oldStatus, newStatus, changedAt)
+    loop for each log entry
+        Routes -> DB: get User(log.userId)
+        DB --> Routes: User record
+    end
+    Routes --> UI: render event_details.html(current_rsvps=..., rsvp_logs=..., is_owner=True)
+    UI --> Owner: Render current RSVPs and past RSVP logs in separate sections/menus
+else is_owner == False
+    Routes -> Routes: current_rsvps = [], rsvp_logs = []
+    Routes --> UI: render event_details.html(current_rsvps=[], rsvp_logs=[], is_owner=False)
+    UI --> Owner: Do not expose RSVP history
+end
+@enduml
