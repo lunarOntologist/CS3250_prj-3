@@ -45,20 +45,20 @@ Describe dependencies between user stories using their IDs (for example, US3 dep
 
 | ID | Rank | User value | Story Points | Priority Score | Depends on | Type 
 | --- | --- | --- | --- | --- | --- | --- |
-| US1 | 1 | 3 | 5 | - | None | Required |
-| US2 | 2 | 3 | 3 | - | US1 | Required |
-| US3 | 3 | 3 | 3 | - | US2 | Required |
-| US4 | 4 | 2 | 5 | - | US3 | Required |
-| US5 | 5 | 2 | 2 | - | US2-3 | Required |
-| US6 | 6 | 1 | 2 | - | US3-5 | Required |
-| US7 | 7 | 1 | 5 | - | US6 | Optional |
-| US8 | 8 | 1 | 3 | - | US4 | Optional |
-| US9 | 9 | 1 | 2 | - | US4 | Optional |
+| US1 | 1 | 3 | 5 | 1 | None | Required |
+| US2 | 2 | 3 | 3 | 2 | US1 | Required |
+| US3 | 3 | 3 | 3 | 3 | US2 | Required |
+| US4 | 4 | 2 | 5 | 4 | US3 | Required |
+| US5 | 5 | 2 | 2 | 5 | US2-3 | Required |
+| US6 | 6 | 1 | 2 | 6 | US3-5 | Required |
+| US7 | 7 | 1 | 5 | 7 | US6 | Optional |
+| US8 | 8 | 1 | 3 | 8 | US4 | Optional |
+| US9 | 9 | 1 | 2 | 9 | US4 | Optional |
 
 # Sequence Diagram
 
 At least one implemented user story, unrelated to user registration or authentication, must be documented using a sequence diagram. A **sequence diagram** is a type of UML diagram that shows how objects interact in a particular scenario, emphasizing the order of messages exchanged between components over time. This helps visualize the flow of operations and the responsibilities of different parts of the system.
-![US3](pics\sequence-US3.png)
+![US3](pics/class.pngsequence-US3.png)
 
 # Model 
 
