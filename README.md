@@ -72,7 +72,7 @@ Before writing any code, split the backlog across 2-3 sprints and record it belo
 ```
 Team capacity (story points per sprint): ~15
 
-Justification (one or two sentences: team size, hours available, course load): 5 members, average of 3 points taken per member. Some can take more or less based on avalibility. 
+Justification (one or two sentences: team size, hours available, course load): 5 members, average of 3 points taken per member. Some can take more or less based on avalibility. 2 sprints, as no work is expected over the break.
 ```
 
 | Sprint | User stories (in order) | Story points planned | Points remaining after sprint | Dependencies checked (Y/N) |
