@@ -2,7 +2,7 @@
 
 This project is a collaborative event calendar app. Users can login, create and edit events, as well as RSVP to existing events.
 The use cases are broad, as anyone could set up an instance to plan with others. 
-[Use Case Diagram](pics/pic1.png)
+[Use Case Diagram](pics/use-case.png)
 
 
 # User Stories
