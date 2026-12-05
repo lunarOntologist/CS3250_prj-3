@@ -1,0 +1,14 @@
+@startuml US3
+autonumber
+actor User
+participant "Browser / UI" as UI
+participant "Flask App\n(routes.py)" as Routes
+database "Database\n(Event)" as DB
+
+User -> UI: Open View Events page
+UI -> Routes: GET /events (@login_required)
+Routes -> DB: Event.query.order_by(Event.startTime.asc()).all()
+DB --> Routes: all events (own & others')
+Routes --> UI: render events.html(events=all_events)
+UI --> User: Display list of all events
+@enduml

@@ -1,0 +1,27 @@
+@startuml US8
+autonumber
+actor User
+participant "Browser / UI" as UI
+participant "Flask App\n(routes.py)" as Routes
+database "Database\n(Event, RSVP, User)" as DB
+
+User -> UI: Open Event Details page
+UI -> Routes: GET /events/<event_id>
+Routes -> DB: get Event(event_id) & creator User
+Routes -> Routes: is_owner = current_user.is_authenticated and current_user.userId == event.creatorId
+
+alt is_owner == True
+    Routes -> DB: query RSVPs for event_id ordered by respondedAt desc
+    DB --> Routes: RSVP list
+    loop for each RSVP
+        Routes -> DB: get User(rsvp.userId)
+        DB --> Routes: User record
+    end
+    Routes --> UI: render event_details.html(current_rsvps=[...], is_owner=True)
+    UI --> User: Display current RSVPs for owned event
+else is_owner == False (non-owner or unauthenticated)
+    Routes -> Routes: current_rsvps = []
+    Routes --> UI: render event_details.html(current_rsvps=[], is_owner=False)
+    UI --> User: View event details without other users' RSVPs
+end
+@enduml

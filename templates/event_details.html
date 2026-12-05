@@ -16,6 +16,15 @@
         <a href="{{ url_for('events') }}">
             <button type="button">Back to Events</button>
         </a>
+        {% if is_owner %}
+            <a href="{{ url_for('edit_event', event_id=event.eventId) }}">
+                <button type="button">Edit Event</button>
+            </a>
+        {% elif can_suggest %}
+            <a href="{{ url_for('request_edit', event_id=event.eventId) }}">
+                <button type="button">Suggest a Change</button>
+            </a>
+        {% endif %}
     </p>
 
     <dl>
@@ -26,11 +35,10 @@
         <dd>{{ event.location }}</dd>
 
         <dt>Start Time</dt>
-        <dd>{{ event.startTime.strftime('%Y-%m-%d %H:%M') }}</dd>
+        <dd>{{ event.startTime.strftime('%m/%d/%Y, %I:%M %p') }}</dd>
 
         <dt>End Time</dt>
-        <dd>{{ event.endTime.strftime('%Y-%m-%d %H:%M') }}</dd>
-
+        <dd>{{ event.endTime.strftime('%m/%d/%Y, %I:%M %p') }}</dd>
         <dt>Capacity</dt>
         <dd>{{ event.capacity }}</dd>
 
@@ -39,5 +47,77 @@
             <dd>{{ creator.username }}</dd>
         {% endif %}
     </dl>
+
+    {% if is_owner %}
+        <h2>Suggested Changes</h2>
+        {% if suggestions %}
+            {% for s, user in suggestions %}
+                <div class="suggestion">
+                    <p><strong>From:</strong> {{ user.username if user else 'Unknown' }}</p>
+                    <p><strong>Title:</strong> {{ s.proposedTitle }}</p>
+                    <p><strong>Location:</strong> {{ s.proposedLocation }}</p>
+                    <p>
+                        <strong>When:</strong>
+                        {{ s.proposedStartTime.strftime('%Y-%m-%d %H:%M') }} &ndash;
+                        {{ s.proposedEndTime.strftime('%Y-%m-%d %H:%M') }}
+                    </p>
+                    {% if s.comment %}
+                        <p><strong>Comment:</strong> {{ s.comment }}</p>
+                    {% endif %}
+                    <form method="POST" action="{{ url_for('approve_edit_request', event_id=event.eventId, request_id=s.editRequestId) }}" style="display:inline;">
+                        <button type="submit">Approve</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('deny_edit_request', event_id=event.eventId, request_id=s.editRequestId) }}" style="display:inline;">
+                        <button type="submit">Deny</button>
+                    </form>
+                </div>
+                <hr>
+            {% endfor %}
+        {% else %}
+            <p>No suggestions yet.</p>
+        {% endif %}
+    {% endif %}
+    {% if is_owner %}
+        <hr>
+        <h2>Current RSVPs</h2>
+
+        {% if current_rsvps %}
+            {% for rsvp, user in current_rsvps %}
+                <div class="rsvp">
+                    <p><strong>Attendee:</strong> {{ user.username if user else 'Unknown' }}</p>
+                    <p><strong>Status:</strong> {{ rsvp.status.replace('_', ' ').title() }}</p>
+                    <p><strong>Responded:</strong> {{ rsvp.respondedAt.strftime('%m/%d/%Y, %I:%M %p') }}</p>
+                </div>
+                <hr>
+            {% endfor %}
+        {% else %}
+            <p>No one has RSVP'd to this event yet.</p>
+        {% endif %}
+    {% endif %}
+
+    {% if is_owner %}
+        <hr>
+        <h2>RSVP Log</h2>
+
+        {% if rsvp_logs %}
+            {% for log, user in rsvp_logs %}
+                <div class="rsvp">
+                    <p><strong>Attendee:</strong> {{ user.username if user else 'Unknown' }}</p>
+                    <p><strong>Previous Status:</strong>
+                        {{ log.oldStatus.replace('_', ' ').title() if log.oldStatus else 'New RSVP' }}
+                    </p>
+                    <p><strong>New Status:</strong>
+                        {{ log.newStatus.replace('_', ' ').title() }}
+                    </p>
+                    <p><strong>Changed:</strong>
+                        {{ log.changedAt.strftime('%m/%d/%Y, %I:%M %p') }}
+                    </p>
+                </div>
+                <hr>
+            {% endfor %}
+        {% else %}
+            <p>No RSVP history yet.</p>
+        {% endif %}
+    {% endif %}
 </div>
 {% endblock %}
