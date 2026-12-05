@@ -55,6 +55,32 @@ Describe dependencies between user stories using their IDs (for example, US3 dep
 | US8 | 8 | 1 | 3 | 8 | US4 | Optional |
 | US9 | 9 | 1 | 2 | 9 | US4 | Optional |
 
+# Sprint Planning 
+
+Sprint 0 is reserved for project planning activities such as defining the product vision, creating user stories, estimating story points, prioritizing the backlog, creating UML diagrams, setting up the repository, and configuring the development environment. No implementation work should be scheduled during Sprint 0.
+
+After the planning phase (Sprint 0), the project proceeds through 2-3 one-week sprints, with each sprint ending in a tagged release (v1, v2, etc.).
+
+Before writing any code, split the backlog across 2-3 sprints and record it below. Follow these rules:
+
+* Capacity: set your team's capacity in story points per sprint and justify it in one or two sentences (team size, hours available, course load). No sprint may exceed it.
+* Dependencies: a story can be in the same sprint as a story it depends on only if the plan shows the dependency finishing first; otherwise it goes in a later sprint.
+* Required first: all required stories must be planned for the sprints. Optional stories are planned only in space left over.
+* Priority: within those limits, higher-ranked stories go earlier.
+* Planned burndown: list the story points remaining at the start and after each planned sprint. "Points remaining after sprint" refers to the total number of story points still remaining in the backlog after all stories planned for that sprint have been completed.
+
+```
+Team capacity (story points per sprint): ~15
+
+Justification (one or two sentences: team size, hours available, course load): 5 members, average of 3 points taken per member. Some can take more or less based on avalibility. 
+```
+
+| Sprint | User stories (in order) | Story points planned | Points remaining after sprint | Dependencies checked (Y/N) |
+| --- | --- | --- | --- | --- |
+| Sprint 1 | US1, 2, 3, 4 | 16 | 14 | Y |
+| Sprint 2 | US 5, 6, 7, 8 , 9 | 14 | 0 | Y |
+| **Total** | All | 30 | 0 | Y |
+
 # Sequence Diagram
 
 At least one implemented user story, unrelated to user registration or authentication, must be documented using a sequence diagram. A **sequence diagram** is a type of UML diagram that shows how objects interact in a particular scenario, emphasizing the order of messages exchanged between components over time. This helps visualize the flow of operations and the responsibilities of different parts of the system.
