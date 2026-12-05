@@ -1,0 +1,42 @@
+@startuml US4
+autonumber
+actor User
+participant "Browser / UI" as UI
+participant "Flask App\n(routes.py)" as Routes
+participant "RSVPForm\n(forms.py)" as Form
+database "Database\n(RSVP, RSVPLog, Event)" as DB
+
+User -> UI: Open RSVP page for event_id
+UI -> Routes: GET /event/<event_id>/rsvp (@login_required)
+Routes -> DB: select existing RSVP for (event_id, current_user.userId)
+Routes -> DB: get Event(event_id)
+Routes --> UI: render rsvp.html(form)
+
+User -> UI: Select RSVP status (going/maybe/not_going) & submit
+UI -> Routes: POST /event/<event_id>/rsvp
+Routes -> Form: validate_on_submit()
+alt Existing RSVP found
+    alt old_status == "not_going" and new_status in ("going", "maybe") and event.capacity == 0
+        Routes --> UI: flash("Event is at maximum capacity.") & redirect -> /events/<event_id>
+    else Capacity check passes
+        Routes -> Routes: update RSVP.status & adjust event.capacity if needed
+        opt old_status != new_status
+            Routes -> DB: add RSVPLog(oldStatus, newStatus, ...)
+        end
+        Routes -> DB: commit()
+        Routes --> UI: 302 Redirect -> /events
+    end
+else No existing RSVP
+    alt event.capacity == 0
+        Routes --> UI: flash("Event is at maximum capacity.") & redirect -> /events/<event_id>
+    else Capacity available
+        Routes -> DB: add RSVP(status, ...) & flush()
+        opt status in ("going", "maybe")
+            Routes -> Routes: event.capacity -= 1
+        end
+        Routes -> DB: add RSVPLog(oldStatus=None, newStatus=status, ...)
+        Routes -> DB: commit()
+        Routes --> UI: 302 Redirect -> /events
+    end
+end
+@enduml
