@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block main %}
+<div class="container">
+    <h1>Suggest a Change</h1>
+    <p>For: {{ event.title }}</p>
+    <p><a href="{{ url_for('event_detail', event_id=event.eventId) }}">Back to Event</a></p>
+
+    <form method="POST" action="{{ url_for('request_edit', event_id=event.eventId) }}">
+        {{ form.hidden_tag() }}
+
+        <div>
+            {{ form.title.label }}<br>
+            {{ form.title(size=50) }}
+            {% for error in form.title.errors %}
+                <span class="error">{{ error }}</span>
+            {% endfor %}
+        </div>
+
+        <div>
+            {{ form.location.label }}<br>
+            {{ form.location(size=50) }}
+            {% for error in form.location.errors %}
+                <span class="error">{{ error }}</span>
+            {% endfor %}
+        </div>
+
+        <div>
+            {{ form.start_time.label }}<br>
+            {{ form.start_time() }}
+            {% for error in form.start_time.errors %}
+                <span class="error">{{ error }}</span>
+            {% endfor %}
+        </div>
+
+        <div>
+            {{ form.end_time.label }}<br>
+            {{ form.end_time() }}
+            {% for error in form.end_time.errors %}
+                <span class="error">{{ error }}</span>
+            {% endfor %}
+        </div>
+
+        <div>
+            {{ form.comment.label }}<br>
+            {{ form.comment(rows=3, cols=50) }}
+            {% for error in form.comment.errors %}
+                <span class="error">{{ error }}</span>
+            {% endfor %}
+        </div>
+
+        <div>
+            {{ form.submit() }}
+        </div>
+    </form>
+</div>
+{% endblock %}

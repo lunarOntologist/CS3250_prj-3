@@ -70,6 +70,37 @@ class RSVP(db.Model):
     status = db.Column(db.String(20), nullable=False, default='pending')
     respondedAt = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
 
+class RSVPLog(db.Model):
+    __tablename__ = 'rsvp_logs'
+
+    logId = db.Column(
+        db.Uuid,
+        primary_key=True,
+        default=uuid.uuid4
+    )
+    rsvpId = db.Column(
+        db.Uuid,
+        db.ForeignKey('rsvps.rsvpId'),
+        nullable=False
+    )
+    eventId = db.Column(
+        db.Uuid,
+        db.ForeignKey('events.eventId'),
+        nullable=False
+    )
+    userId = db.Column(
+        db.Uuid,
+        db.ForeignKey('users.userId'),
+        nullable=False
+    )
+    oldStatus = db.Column(db.String(20))
+    newStatus = db.Column(db.String(20), nullable=False)
+    changedAt = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.utcnow
+    )
+
 
 class EditRequest(db.Model):
     __tablename__ = 'edit_requests'

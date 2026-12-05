@@ -1,0 +1,68 @@
+@startuml UseCase
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Guest / Unauthenticated User" as Guest
+actor "Authenticated User" as User
+actor "Event Owner" as Owner
+actor "Attendee (RSVPd User)" as Attendee
+
+Guest <|-- User
+User <|-- Owner
+User <|-- Attendee
+
+rectangle "Event Planner System" {
+  usecase "Register Account\n(/register)" as UC_Register
+  usecase "Login\n(/login) [US1]" as UC_Login
+  usecase "Logout\n(/logout)" as UC_Logout
+  usecase "View Home Page\n(/home)" as UC_Home
+
+  usecase "Create Event\n(/events/new) [US2]" as UC_CreateEvent
+  usecase "View All Events\n(/events) [US3]" as UC_ViewEvents
+  usecase "View Event Details\n(/events/<event_id>)" as UC_ViewDetail
+
+  usecase "RSVP to Event\n(/event/<event_id>/rsvp) [US4]" as UC_RSVP
+  usecase "Record RSVP History Log\n(RSVPLog)" as UC_LogRSVP
+  usecase "Check Event Capacity" as UC_CheckCap
+
+  usecase "Edit Own Event\n(/events/<event_id>/edit) [US5]" as UC_EditEvent
+  usecase "Suggest Event Changes\n(/events/<event_id>/suggest) [US6]" as UC_SuggestEdit
+  usecase "Approve Suggestion\n(.../approve) [US7]" as UC_ApproveEdit
+  usecase "Deny Suggestion\n(.../deny) [US7]" as UC_DenyEdit
+
+  usecase "View Current RSVPs\non Own Events [US8]" as UC_ViewCurrentRSVPs
+  usecase "View Past RSVP Statuses\nin Separate History [US9]" as UC_ViewPastRSVPs
+  usecase "Review Pending Suggestions" as UC_ReviewSuggestions
+}
+
+' Guest interactions
+Guest --> UC_Register
+Guest --> UC_Login
+Guest --> UC_ViewDetail
+
+' Authenticated User interactions
+User --> UC_Logout
+User --> UC_Home
+User --> UC_CreateEvent
+User --> UC_ViewEvents
+User --> UC_RSVP
+
+' Attendee (RSVPd) interactions
+Attendee --> UC_SuggestEdit
+
+' Event Owner interactions
+Owner --> UC_EditEvent
+Owner --> UC_ViewCurrentRSVPs
+Owner --> UC_ViewPastRSVPs
+Owner --> UC_ReviewSuggestions
+Owner --> UC_ApproveEdit
+Owner --> UC_DenyEdit
+
+' Relationships
+UC_RSVP ..> UC_CheckCap : <<include>>
+UC_RSVP ..> UC_LogRSVP : <<include>>
+UC_SuggestEdit ..> UC_RSVP : <<extend>>\n(requires active RSVP)
+UC_ApproveEdit ..> UC_EditEvent : <<include>>\n(updates event fields)
+UC_ReviewSuggestions ..> UC_ApproveEdit : <<extend>>
+UC_ReviewSuggestions ..> UC_DenyEdit : <<extend>>
+@enduml

@@ -1,115 +1,160 @@
-@startuml EventPlannerClassDiagram
+@startuml class
 skinparam classAttributeIconSize 0
-skinparam monochrome false
-skinparam shadowing false
-skinparam linetype ortho
+hide empty members
 
-title Event Planner System - Class Diagram
-left to right direction
+package "models.py (SQLAlchemy Entities)" {
+  class User {
+    +UUID userId <<PK>>
+    +String username
+    +String email <<unique>>
+    +LargeBinary passwd
+    +DateTime createdAt
+    +get_id() : str
+  }
 
-' Enumerations
-enum RSVPStatus {
-  GOING
-  MAYBE
-  NOT_GOING
+  class Event {
+    +UUID eventId <<PK>>
+    +UUID creatorId <<FK>>
+    +String title
+    +String description
+    +String location
+    +DateTime startTime
+    +DateTime endTime
+    +Integer capacity
+    +DateTime createdAt
+    +DateTime updatedAt
+  }
+
+  class RSVP {
+    +UUID rsvpId <<PK>>
+    +UUID eventId <<FK>>
+    +UUID userId <<FK>>
+    +String status
+    +DateTime respondedAt
+  }
+
+  class RSVPLog {
+    +UUID logId <<PK>>
+    +UUID rsvpId <<FK>>
+    +UUID eventId <<FK>>
+    +UUID userId <<FK>>
+    +String oldStatus
+    +String newStatus
+    +DateTime changedAt
+  }
+
+  class EditRequest {
+    +UUID editRequestId <<PK>>
+    +UUID eventId <<FK>>
+    +UUID requesterId <<FK>>
+    +String proposedTitle
+    +String proposedLocation
+    +DateTime proposedStartTime
+    +DateTime proposedEndTime
+    +String comment
+    +String status
+    +DateTime createdAt
+    +DateTime reviewedAt
+  }
 }
 
-enum EditRequestStatus {
-  PENDING
-  APPROVED
-  REJECTED
+package "forms.py (FlaskForm)" {
+  class FlaskForm {
+    +validate_on_submit() : bool
+  }
+
+  class SignUpForm {
+    +StringField name
+    +StringField email
+    +PasswordField passwd
+    +SubmitField submit
+  }
+
+  class LoginForm {
+    +StringField email
+    +PasswordField passwd
+    +SubmitField submit
+  }
+
+  class CreateEventForm {
+    +StringField title
+    +TextAreaField description
+    +StringField location
+    +DateTimeLocalField start_time
+    +DateTimeLocalField end_time
+    +IntegerField capacity
+    +SubmitField submit
+    +validate_end_time(field) : void
+  }
+
+  class EditEventForm {
+    +SubmitField submit
+  }
+
+  class EditRequestForm {
+    +StringField title
+    +StringField location
+    +DateTimeLocalField start_time
+    +DateTimeLocalField end_time
+    +TextAreaField comment
+    +SubmitField submit
+    +validate_end_time(field) : void
+  }
+
+  class RSVPForm {
+    +SelectField status
+    +SubmitField submit
+  }
 }
 
-' Domain Entities
-class User {
-  - userId: UUID
-  - username: String
-  - email: String
-  - passwordHash: String
-  - createdAt: DateTime
-  + register(username: String, email: String, password: String): User
-  + login(email: String, password: String): AuthToken
-  + logout(): void
+package "routes.py (Controller / Routes)" {
+  class EventPlannerRoutes <<controller>> {
+    +index()
+    +register()
+    +login()
+    +logout()
+    +home()
+    +events()
+    +event_detail(event_id: UUID)
+    +has_rsvp(event_id: UUID, user_id: UUID) : bool
+    +taken_spots(event_id: UUID) : int
+    +create_event()
+    +edit_event(event_id: UUID)
+    +request_edit(event_id: UUID)
+    +approve_edit_request(event_id: UUID, request_id: UUID)
+    +deny_edit_request(event_id: UUID, request_id: UUID)
+    +rsvp(event_id: UUID)
+  }
 }
 
-class Event {
-  - eventId: UUID
-  - creatorId: UUID
-  - title: String
-  - description: String
-  - location: String
-  - startTime: DateTime
-  - endTime: DateTime
-  - capacity: int
-  - createdAt: DateTime
-  - updatedAt: DateTime
-  + getDetails(): EventDetails
-  + updateDetails(title: String, desc: String, location: String, start: DateTime, end: DateTime): void
-  + isCreator(userId: UUID): boolean
-}
+' Relationships between models
+User "1" --> "0..*" Event : creates (creatorId)
+User "1" --> "0..*" RSVP : submits (userId)
+Event "1" --> "0..*" RSVP : receives (eventId)
+RSVP "1" --> "0..*" RSVPLog : records history (rsvpId)
+Event "1" --> "0..*" RSVPLog : logs changes for (eventId)
+User "1" --> "0..*" RSVPLog : acts in (userId)
+Event "1" --> "0..*" EditRequest : target of (eventId)
+User "1" --> "0..*" EditRequest : proposes (requesterId)
 
-class RSVP {
-  - rsvpId: UUID
-  - eventId: UUID
-  - userId: UUID
-  - status: RSVPStatus
-  - respondedAt: DateTime
-  + updateStatus(newStatus: RSVPStatus): void
-}
+' Form inheritance
+FlaskForm <|-- SignUpForm
+FlaskForm <|-- LoginForm
+FlaskForm <|-- CreateEventForm
+CreateEventForm <|-- EditEventForm
+FlaskForm <|-- EditRequestForm
+FlaskForm <|-- RSVPForm
 
-class EditRequest {
-  - requestId: UUID
-  - eventId: UUID
-  - requesterId: UUID
-  - proposedTitle: String
-  - proposedDescription: String
-  - proposedLocation: String
-  - proposedStartTime: DateTime
-  - proposedEndTime: DateTime
-  - comment: String
-  - status: EditRequestStatus
-  - createdAt: DateTime
-  - reviewedAt: DateTime
-  + approve(): void
-  + reject(): void
-}
-
-' Service / Controller Layer
-class AuthService {
-  + registerUser(username: String, email: String, password: String): User
-  + authenticate(email: String, password: String): AuthToken
-  + validateToken(token: String): User
-}
-
-class EventService {
-  + createEvent(creatorId: UUID, eventData: EventDTO): Event
-  + getAllEvents(): List<Event>
-  + getEventById(eventId: UUID): Event
-  + editEvent(userId: UUID, eventId: UUID, updatedData: EventDTO): Event
-  + submitEditRequest(requesterId: UUID, eventId: UUID, proposedData: EditRequestDTO): EditRequest
-  + reviewEditRequest(creatorId: UUID, requestId: UUID, approve: boolean): EditRequest
-}
-
-class RSVPService {
-  + submitRSVP(userId: UUID, eventId: UUID, status: RSVPStatus): RSVP
-  + getRSVPsForEvent(eventId: UUID): List<RSVP>
-}
-
-' Relationships
-User "1" -- "0..*" Event : creates >
-User "1" -- "0..*" RSVP : submits >
-Event "1" -- "0..*" RSVP : receives >
-User "1" -- "0..*" EditRequest : requests >
-Event "1" -- "0..*" EditRequest : has >
-
-RSVP --> RSVPStatus
-EditRequest --> EditRequestStatus
-
-AuthService ..> User : manages
-EventService ..> Event : manages
-EventService ..> EditRequest : manages
-EventService ..> User : verifies
-RSVPService ..> RSVP : manages
-RSVPService ..> Event : references
-
+' Route dependencies
+EventPlannerRoutes ..> SignUpForm : uses
+EventPlannerRoutes ..> LoginForm : uses
+EventPlannerRoutes ..> CreateEventForm : uses
+EventPlannerRoutes ..> EditEventForm : uses
+EventPlannerRoutes ..> EditRequestForm : uses
+EventPlannerRoutes ..> RSVPForm : uses
+EventPlannerRoutes ..> User : queries / persists
+EventPlannerRoutes ..> Event : queries / persists
+EventPlannerRoutes ..> RSVP : queries / persists
+EventPlannerRoutes ..> RSVPLog : queries / persists
+EventPlannerRoutes ..> EditRequest : queries / persists
 @enduml

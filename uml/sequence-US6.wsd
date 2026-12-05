@@ -1,0 +1,34 @@
+@startuml US6
+autonumber
+actor "Attendee (RSVPd User)" as Attendee
+participant "Browser / UI" as UI
+participant "Flask App\n(routes.py)" as Routes
+participant "EditRequestForm\n(forms.py)" as Form
+database "Database\n(Event, RSVP, EditRequest)" as DB
+
+Attendee -> UI: Open Suggest Edit page
+UI -> Routes: GET /events/<event_id>/suggest (@login_required)
+Routes -> DB: Event.query.get_or_404(event_id)
+alt current_user.userId == event.creatorId
+    Routes --> UI: 302 Redirect -> /events/<event_id>/edit
+else Not owner
+    Routes -> DB: check has_rsvp(event_id, current_user.userId)
+    alt No active RSVP (or status == 'not_going')
+        Routes --> UI: flash("You need to RSVP before suggesting changes.") & redirect -> /events/<event_id>
+    else Has RSVP
+        Routes -> Form: prefill with current Event title, location, startTime, endTime
+        Routes --> UI: render request_edit.html(form, event)
+    end
+end
+
+Attendee -> UI: Fill suggested fields & comment, submit
+UI -> Routes: POST /events/<event_id>/suggest
+Routes -> Form: validate_on_submit()
+alt Validation fails
+    Routes --> UI: render request_edit.html (errors)
+else Validation succeeds
+    Routes -> DB: add EditRequest(eventId, requesterId, proposed*, comment, status='pending')
+    Routes -> DB: commit()
+    Routes --> UI: flash("Your suggestion was sent to the event owner.") & 302 Redirect -> /events/<event_id>
+end
+@enduml

@@ -1,0 +1,30 @@
+@startuml US2
+autonumber
+actor User
+participant "Browser / UI" as UI
+participant "Flask App\n(routes.py)" as Routes
+participant "CreateEventForm\n(forms.py)" as Form
+database "Database\n(Event)" as DB
+
+User -> UI: Open Create Event page
+UI -> Routes: GET /events/new (@login_required)
+Routes -> Form: CreateEventForm()
+Routes --> UI: render create_event.html
+
+User -> UI: Fill required fields & click Post / Create Event
+UI -> Routes: POST /events/new
+Routes -> Form: validate_on_submit() (incl. end_time > start_time)
+alt Validation fails
+    Form --> Routes: validation errors
+    Routes --> UI: render create_event.html (errors)
+else Validation succeeds
+    Routes -> DB: add Event(creatorId=current_user.userId, ...)
+    Routes -> DB: commit()
+    DB --> Routes: saved Event
+    Routes --> UI: flash("Event created successfully!") & 302 Redirect -> /events
+    UI -> Routes: GET /events
+    Routes -> DB: query all Events
+    DB --> Routes: events list
+    Routes --> UI: render events.html
+end
+@enduml

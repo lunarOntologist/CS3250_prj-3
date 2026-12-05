@@ -1,0 +1,32 @@
+@startuml US1
+autonumber
+actor User
+participant "Browser / UI" as UI
+participant "Flask App\n(routes.py)" as Routes
+participant "LoginForm\n(forms.py)" as Form
+participant "Flask-Login" as LoginMgr
+database "Database\n(User)" as DB
+
+User -> UI: Enter email & password, click Login
+UI -> Routes: POST /login
+Routes -> Form: validate_on_submit()
+alt Form invalid
+    Form --> Routes: validation errors
+    Routes --> UI: render login.html (error)
+else Form valid
+    Routes -> DB: query User by email
+    DB --> Routes: User record (or None)
+    Routes -> Routes: bcrypt.checkpw(passwd, user.passwd)
+    alt Credentials invalid
+        Routes --> UI: render login.html ("Wrong email or password")
+    else Credentials valid
+        Routes -> LoginMgr: login_user(user)
+        LoginMgr --> Routes: session established
+        Routes --> UI: 302 Redirect -> /events
+        UI -> Routes: GET /events
+        Routes -> DB: query all Events (ordered by startTime)
+        DB --> Routes: events list
+        Routes --> UI: render events.html
+    end
+end
+@enduml
