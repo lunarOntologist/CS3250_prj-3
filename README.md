@@ -2,7 +2,7 @@
 
 This project is a collaborative event calendar app. Users can login, create and edit events, as well as RSVP to existing events.
 The use cases are broad, as anyone could set up an instance to plan with others. 
-[Use Case Diagram](pics/use-case.png)
+![Use Case Diagram](pics/use-case.png)
 
 
 # User Stories
@@ -66,3 +66,12 @@ Describe dependencies between user stories using their IDs (for example, US3 dep
 | US7 | 7 | 1 | 5 | - | US6 | Optional |
 | US8 | 8 | 1 | 3 | - | US4 | Optional |
 | US9 | 9 | 1 | 2 | - | US4 | Optional |
+
+# Sequence Diagram
+
+At least one implemented user story, unrelated to user registration or authentication, must be documented using a sequence diagram. A **sequence diagram** is a type of UML diagram that shows how objects interact in a particular scenario, emphasizing the order of messages exchanged between components over time. This helps visualize the flow of operations and the responsibilities of different parts of the system.
+![US3](pics\sequence-US3.png)
+
+# Model 
+
+![Class Diagram](pics/class.png)
