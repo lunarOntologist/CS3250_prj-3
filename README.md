@@ -63,3 +63,10 @@ At least one implemented user story, unrelated to user registration or authentic
 # Model 
 
 ![Class Diagram](pics/class.png)
+
+
+# Testing 
+
+In this section, share the results of the tests performed to verify the quality of the developed product, including the test coverage relative to the written code. Test coverage indicates how much of your code is exercised by tests, helping assess reliability. 
+
+US5 and US6: White box tested in /tests.
