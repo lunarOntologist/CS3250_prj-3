@@ -1,3 +1,6 @@
+# database models: users, events, rsvps, rsvp history and edit suggestions
+# authors: Artemis Weber, Faye Gordon, Jess Casaus
+
 import uuid
 from datetime import datetime
 
