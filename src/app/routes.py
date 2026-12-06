@@ -1,3 +1,6 @@
+# page routes for login, events, rsvps, editing and suggestions
+# authors: Artemis Weber, Faye Gordon, Jess Casaus, Nikki Zhilin, Yasir Farah
+
 from app import app, db
 from app.models import User, Event, RSVP, RSVPLog, EditRequest
 from app.forms import SignUpForm, LoginForm, CreateEventForm, EditEventForm, EditRequestForm, RSVPForm

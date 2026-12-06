@@ -1,3 +1,6 @@
+# forms for sign up, login, events, edit suggestions and rsvps
+# authors: Faye Gordon, Jess Casaus, Yasir Farah, Artemis Weber
+
 from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, TextAreaField, IntegerField, SubmitField, SelectField
 from wtforms.validators import DataRequired, Email, Length, NumberRange, ValidationError

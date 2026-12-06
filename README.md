@@ -95,6 +95,18 @@ At least one implemented user story, unrelated to user registration or authentic
 ![Class Diagram](pics/class.png)
 
 
+# Development Process
+
+We tracked tasks on a [GitHub Project board](https://github.com/users/UnityeFUCD/projects/2) with To Do, In Progress, In Review and Done columns, one issue per user story. Scrum notes for each sprint (planning, daily scrums, review, retrospective and a board screenshot) are in `scrum/`. The final progress report is in [final_report.md](final_report.md).
+
+| Sprint | Dates | Stories done | Points done | Release |
+| --- | --- | --- | --- | --- |
+| Sprint 1 | 11/16 - 11/22 | US1, US2, US3 | 11 | v1.0 |
+| Sprint 2 | 11/30 - 12/06 | US4 to US9 | 19 | v2.0 |
+
+![Burndown](pics/burndown.png)
+
+
 # Testing
 
 The project includes 11 automated tests covering US5 (editing events) and US6 (requesting event edits).
@@ -121,9 +133,16 @@ The HTML coverage report is generated using pytest-cov and is available in the `
 
 # Deployment
 
-The application can be run using Docker Compose.
+The application runs with Docker Compose in two containers: the Flask app and a Postgres database.
 
 From the project root, run:
 
 ```bash
 docker compose up --build
+```
+
+Then open http://localhost:5000 in a browser. To stop it, run:
+
+```bash
+docker compose down
+```
