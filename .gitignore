@@ -3,3 +3,4 @@ src/app/__pycache__
 instance
 __pycache__/
 .pytest_cache/
+.coverage

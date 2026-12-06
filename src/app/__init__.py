@@ -1,3 +1,6 @@
+# app setup: flask, database and login manager
+# authors: Artemis Weber, Faye Gordon
+
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
